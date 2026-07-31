@@ -1,0 +1,1701 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>浪漫解锁 | Date Unlock</title>
+  <script src="libs/tailwind.js"></script>
+  <script src="libs/lucide.js"></script>
+  <script src="libs/html2canvas.js"></script>
+  <style>
+    :root {
+      --bg: #f7f5f2;
+      --surface: #efece6;
+      --card: #e2ddd3;
+      --border: #d8d4cc;
+      --charcoal: #2a2928;
+      --smoke: #6b6560;
+      --ash: #9a948d;
+      --gold: #b8a177;
+      --gold-dark: #8f7d5a;
+      --camel: #c9b89a;
+      --cream: #fbf9f6;
+      --ivory: #fffdf9;
+    }
+
+    @theme inline {
+      --color-bg: var(--bg);
+      --color-surface: var(--surface);
+      --color-card: var(--card);
+      --color-border: var(--border);
+      --color-charcoal: var(--charcoal);
+      --color-smoke: var(--smoke);
+      --color-ash: var(--ash);
+      --color-gold: var(--gold);
+      --color-gold-dark: var(--gold-dark);
+      --color-camel: var(--camel);
+      --color-cream: var(--cream);
+      --color-ivory: var(--ivory);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--charcoal);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    h1, h2, h3, h4, .font-serif { font-family: Georgia, "Noto Serif SC", serif; }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.45;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      mix-blend-mode: multiply;
+    }
+
+    .page {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .page.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--charcoal);
+      border-radius: 12px;
+      padding: 14px 22px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.6) inset;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--charcoal);
+      color: var(--ivory);
+      border-color: var(--charcoal);
+      box-shadow: none;
+    }
+    .btn-primary:hover { background: var(--gold-dark); border-color: var(--gold-dark); }
+    .btn-gold {
+      background: var(--gold);
+      color: var(--ivory);
+      border-color: var(--gold);
+      box-shadow: none;
+    }
+    .btn-gold:hover { background: var(--gold-dark); border-color: var(--gold-dark); }
+    .btn-outline { background: transparent; }
+    .btn-outline:hover { background: var(--cream); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 16px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .option:hover { background: var(--cream); }
+    .option.selected {
+      border-color: var(--gold);
+      background: rgba(184, 161, 119, 0.10);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+    .option-title { font-weight: 600; color: var(--charcoal); font-size: 15px; }
+    .option-desc { font-size: 13px; color: var(--smoke); margin-top: 4px; line-height: 1.45; }
+
+    select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--charcoal);
+      font-size: 15px;
+      font-family: inherit;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236b6560' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .dot {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 4px 12px rgba(184,161,119,0.45);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ivory);
+      font-weight: 700;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+    .dot.popped { transform: scale(0); opacity: 0; pointer-events: none; }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .memory-card {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.25s ease, background 0.25s ease;
+      position: relative;
+    }
+    .memory-card.flipped { background: var(--cream); transform: rotateY(0); }
+    .memory-card.matched { background: rgba(184,161,119,0.18); border-color: var(--gold); }
+    .memory-card .front, .memory-card .back {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backface-visibility: hidden;
+      border-radius: 12px;
+    }
+    .memory-card .front { color: var(--gold); transform: rotateY(180deg); }
+    .memory-card.flipped .front { transform: rotateY(0); }
+    .memory-card.flipped .back { transform: rotateY(180deg); }
+
+    .pulse-btn {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--ivory);
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+    .pulse-ring {
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      opacity: 0.6;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.92); opacity: 0.6; }
+      50% { transform: scale(1.18); opacity: 0.2; }
+      100% { transform: scale(0.92); opacity: 0.6; }
+    }
+
+    .unlock-phase {
+      text-align: center;
+      padding: 28px 0;
+    }
+    .unlock-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--ivory);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: popIn 0.5s ease both;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--smoke);
+      margin: 3px;
+    }
+    .tag-gold { background: var(--gold); color: var(--ivory); border-color: var(--gold); }
+
+    .result-card {
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px;
+    }
+
+    .checkpoint {
+      display: flex;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .checkpoint:last-child { border-bottom: none; }
+    .checkpoint-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--ivory);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .hidden { display: none !important; }
+
+    .fade-in { animation: fadeIn 0.5s ease both; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .stagger-1 { animation-delay: 0.08s; }
+    .stagger-2 { animation-delay: 0.16s; }
+    .stagger-3 { animation-delay: 0.24s; }
+    .stagger-4 { animation-delay: 0.32s; }
+    .stagger-5 { animation-delay: 0.40s; }
+
+    @media (max-width: 520px) {
+      .container { padding-left: 18px; padding-right: 18px; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="grain"></div>
+
+  <div class="max-w-[480px] mx-auto min-h-screen relative">
+    <div class="container px-6 py-8 pb-24">
+
+      <!-- Home -->
+      <section id="page-home" class="page active">
+        <div class="pt-10 pb-6 text-center">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#e2ddd3] border border-[#d8d4cc] mb-6 text-[#b8a177]">
+            <i data-lucide="heart-handshake" class="w-8 h-8"></i>
+          </div>
+          <h1 class="text-4xl font-semibold tracking-wide text-[#2a2928] mb-3">浪漫解锁</h1>
+          <p class="text-[#6b6560] text-base leading-relaxed max-w-[280px] mx-auto">
+            一次关于默契与偏好的小小仪式。<br />为两个人，定制一场刚刚好的约会。
+          </p>
+        </div>
+
+        <div class="card mb-5">
+          <h3 class="font-serif text-lg font-semibold mb-3 text-[#2a2928]">怎么玩</h3>
+          <ul class="space-y-3 text-[#6b6560] text-sm">
+            <li class="flex gap-3"><span class="text-[#b8a177] font-bold">1.</span>填写你们俩的 MBTI 与星座</li>
+            <li class="flex gap-3"><span class="text-[#b8a177] font-bold">2.</span>回答 18 道轻松偏好题</li>
+            <li class="flex gap-3"><span class="text-[#b8a177] font-bold">3.</span>完成随机小游戏，逐步解锁时间、地点与完整计划</li>
+            <li class="flex gap-3"><span class="text-[#b8a177] font-bold">4.</span>保存属于你们的约会方案</li>
+          </ul>
+        </div>
+
+        <div class="space-y-3">
+          <button id="btn-start" class="btn btn-primary w-full text-base">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>开始定制
+          </button>
+          <button id="btn-reset-home" class="btn btn-outline w-full text-sm text-[#6b6560]">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>重置进度
+          </button>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section id="page-profile" class="page">
+        <div class="pt-4 pb-6">
+          <button class="btn-back text-[#6b6560] text-sm flex items-center gap-1 mb-4">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>返回
+          </button>
+          <h2 class="text-2xl font-serif font-semibold text-[#2a2928] mb-1">两个人的画像</h2>
+          <p class="text-sm text-[#6b6560]">填写双方信息，让计划更贴近你们。</p>
+        </div>
+
+        <div class="card mb-4">
+          <h3 class="font-serif text-lg font-semibold mb-4 text-[#2a2928]">你</h3>
+          <label class="block text-sm text-[#6b6560] mb-2">你的 MBTI</label>
+          <select id="self-mbti" class="mb-4">
+            <option value="" disabled selected>选择你的 MBTI</option>
+          </select>
+          <label class="block text-sm text-[#6b6560] mb-2">你的星座</label>
+          <select id="self-zodiac">
+            <option value="" disabled selected>选择你的星座</option>
+          </select>
+        </div>
+
+        <div class="card mb-6">
+          <h3 class="font-serif text-lg font-semibold mb-4 text-[#2a2928]">TA</h3>
+          <label class="block text-sm text-[#6b6560] mb-2">TA 的 MBTI</label>
+          <select id="partner-mbti" class="mb-4">
+            <option value="" disabled selected>选择 TA 的 MBTI</option>
+          </select>
+          <label class="block text-sm text-[#6b6560] mb-2">TA 的星座</label>
+          <select id="partner-zodiac">
+            <option value="" disabled selected>选择 TA 的星座</option>
+          </select>
+        </div>
+
+        <p id="profile-error" class="text-[#8f7d5a] text-sm mb-3 hidden">请完整填写双方信息。</p>
+        <button id="btn-profile-next" class="btn btn-primary w-full text-base">继续</button>
+      </section>
+
+      <!-- Quiz -->
+      <section id="page-quiz" class="page">
+        <div class="pt-4 pb-5">
+          <button class="btn-back text-[#6b6560] text-sm flex items-center gap-1 mb-4">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>返回
+          </button>
+          <div class="flex justify-between items-end mb-2">
+            <h2 class="text-xl font-serif font-semibold text-[#2a2928]">默契问卷</h2>
+            <span id="quiz-counter" class="text-xs text-[#9a948d]">1 / 18</span>
+          </div>
+          <div class="progress-track">
+            <div id="quiz-progress" class="progress-fill" style="width: 5%"></div>
+          </div>
+        </div>
+
+        <div id="quiz-card" class="card">
+          <h3 id="quiz-question" class="font-serif text-lg font-semibold text-[#2a2928] mb-2 leading-relaxed"></h3>
+          <p id="quiz-sub" class="text-sm text-[#9a948d] mb-5"></p>
+          <div id="quiz-options"></div>
+        </div>
+
+        <div class="flex gap-3 mt-5">
+          <button id="btn-quiz-prev" class="btn btn-outline flex-1 text-sm">上一题</button>
+          <button id="btn-quiz-next" class="btn btn-primary flex-[2] text-base">下一题</button>
+        </div>
+      </section>
+
+      <!-- Mini-game -->
+      <section id="page-minigame" class="page">
+        <div class="pt-4 pb-6 text-center">
+          <h2 class="text-2xl font-serif font-semibold text-[#2a2928] mb-2">小游戏解锁</h2>
+          <p id="minigame-instruction" class="text-sm text-[#6b6560]"></p>
+        </div>
+
+        <div id="minigame-area" class="card min-h-[320px] relative flex flex-col items-center justify-center overflow-hidden mb-5">
+          <div id="minigame-intro" class="text-center">
+            <div class="w-16 h-16 rounded-full bg-[#e2ddd3] flex items-center justify-center mx-auto mb-4 text-[#b8a177]">
+              <i data-lucide="gamepad-2" class="w-8 h-8"></i>
+            </div>
+            <p class="text-[#6b6560] text-sm mb-5">完成小游戏即可解锁后续内容</p>
+            <button id="btn-start-minigame" class="btn btn-primary">开始游戏</button>
+          </div>
+          <div id="minigame-board" class="w-full hidden"></div>
+        </div>
+
+        <div class="flex justify-between items-center text-sm text-[#9a948d]">
+          <span id="minigame-status">准备开始</span>
+          <span id="minigame-timer" class="font-mono"></span>
+        </div>
+      </section>
+
+      <!-- Unlock Time -->
+      <section id="page-unlock-time" class="page">
+        <div class="unlock-phase">
+          <div class="unlock-icon"><i data-lucide="clock" class="w-10 h-10"></i></div>
+          <h2 class="text-2xl font-serif font-semibold text-[#2a2928] mb-2">时间已解锁</h2>
+          <p class="text-sm text-[#6b6560]">根据你们的人格与偏好，这一刻刚刚好。</p>
+        </div>
+        <div class="result-card text-center mb-6">
+          <p id="time-label" class="text-xs uppercase tracking-widest text-[#b8a177] mb-1">TIME</p>
+          <p id="time-value" class="font-serif text-3xl text-[#2a2928] mb-2"></p>
+          <p id="time-range" class="text-[#6b6560] text-sm mb-3"></p>
+          <p id="time-mood" class="text-sm text-[#9a948d] italic"></p>
+        </div>
+        <button id="btn-time-next" class="btn btn-primary w-full">解锁地点</button>
+      </section>
+
+      <!-- Unlock Location -->
+      <section id="page-unlock-location" class="page">
+        <div class="unlock-phase">
+          <div class="unlock-icon"><i data-lucide="map-pin" class="w-10 h-10"></i></div>
+          <h2 class="text-2xl font-serif font-semibold text-[#2a2928] mb-2">地点已解锁</h2>
+          <p class="text-sm text-[#6b6560]">一个适合你们今天节奏的去处。</p>
+        </div>
+        <div class="result-card text-center mb-6">
+          <p id="loc-category" class="text-xs uppercase tracking-widest text-[#b8a177] mb-2"></p>
+          <p id="loc-name" class="font-serif text-2xl text-[#2a2928] mb-4"></p>
+          <div id="loc-tags" class="flex flex-wrap justify-center"></div>
+        </div>
+        <button id="btn-loc-next" class="btn btn-primary w-full">解锁完整计划</button>
+      </section>
+
+      <!-- Unlock Plan -->
+      <section id="page-unlock-plan" class="page">
+        <div class="unlock-phase">
+          <div class="unlock-icon"><i data-lucide="scroll-text" class="w-10 h-10"></i></div>
+          <h2 class="text-2xl font-serif font-semibold text-[#2a2928] mb-2">完整计划已解锁</h2>
+          <p class="text-sm text-[#6b6560]">从开场到收尾，为你们串起一场约会。</p>
+        </div>
+        <div class="result-card mb-6 space-y-4">
+          <div class="pb-4 border-b border-[#d8d4cc]">
+            <p class="text-xs uppercase tracking-widest text-[#b8a177] mb-1">开场</p>
+            <p id="plan-opening" class="text-[#2a2928] leading-relaxed"></p>
+          </div>
+          <div class="pb-4 border-b border-[#d8d4cc]">
+            <p class="text-xs uppercase tracking-widest text-[#b8a177] mb-1">核心体验</p>
+            <p id="plan-core" class="text-[#2a2928] leading-relaxed"></p>
+          </div>
+          <div class="pb-4 border-b border-[#d8d4cc]">
+            <p class="text-xs uppercase tracking-widest text-[#b8a177] mb-1">饮食安排</p>
+            <p id="plan-food" class="text-[#2a2928] leading-relaxed"></p>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-widest text-[#b8a177] mb-1">收尾</p>
+            <p id="plan-closing" class="text-[#2a2928] leading-relaxed"></p>
+          </div>
+        </div>
+        <button id="btn-plan-next" class="btn btn-primary w-full">解锁约会 checkpoints</button>
+      </section>
+
+      <!-- Unlock Checkpoints -->
+      <section id="page-unlock-checkpoints" class="page">
+        <div class="unlock-phase">
+          <div class="unlock-icon"><i data-lucide="flag" class="w-10 h-10"></i></div>
+          <h2 class="text-2xl font-serif font-semibold text-[#2a2928] mb-2">约会 Checkpoints</h2>
+          <p class="text-sm text-[#6b6560]">几个值得停留的小节点。</p>
+        </div>
+        <div id="checkpoints-list" class="result-card mb-6"></div>
+        <button id="btn-checkpoints-next" class="btn btn-primary w-full">查看最终方案</button>
+      </section>
+
+      <!-- Result -->
+      <section id="page-result" class="page">
+        <div id="result-capture" class="result-card mb-6">
+          <div class="text-center border-b border-[#d8d4cc] pb-5 mb-5">
+            <p class="text-xs uppercase tracking-widest text-[#b8a177] mb-2">Date Unlock</p>
+            <h2 class="text-3xl font-serif font-semibold text-[#2a2928] mb-2">浪漫解锁</h2>
+            <p id="result-message" class="text-sm text-[#6b6560] italic leading-relaxed"></p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 mb-5">
+            <div class="bg-[#f7f5f2] rounded-xl p-3 text-center border border-[#d8d4cc]">
+              <p class="text-xs text-[#9a948d] mb-1">时间</p>
+              <p id="res-time" class="font-serif text-lg text-[#2a2928]"></p>
+            </div>
+            <div class="bg-[#f7f5f2] rounded-xl p-3 text-center border border-[#d8d4cc]">
+              <p class="text-xs text-[#9a948d] mb-1">类别</p>
+              <p id="res-category" class="font-serif text-lg text-[#2a2928]"></p>
+            </div>
+          </div>
+
+          <div class="mb-5">
+            <p class="text-xs uppercase tracking-widest text-[#b8a177] mb-1">地点</p>
+            <p id="res-location" class="font-serif text-xl text-[#2a2928]"></p>
+          </div>
+
+          <div class="space-y-3 mb-5">
+            <div class="bg-[#f7f5f2] rounded-xl p-3 border border-[#d8d4cc]">
+              <p class="text-xs text-[#9a948d] mb-1">开场</p>
+              <p id="res-opening" class="text-sm text-[#2a2928]"></p>
+            </div>
+            <div class="bg-[#f7f5f2] rounded-xl p-3 border border-[#d8d4cc]">
+              <p class="text-xs text-[#9a948d] mb-1">核心</p>
+              <p id="res-core" class="text-sm text-[#2a2928]"></p>
+            </div>
+            <div class="bg-[#f7f5f2] rounded-xl p-3 border border-[#d8d4cc]">
+              <p class="text-xs text-[#9a948d] mb-1">饮食</p>
+              <p id="res-food" class="text-sm text-[#2a2928]"></p>
+            </div>
+            <div class="bg-[#f7f5f2] rounded-xl p-3 border border-[#d8d4cc]">
+              <p class="text-xs text-[#9a948d] mb-1">收尾</p>
+              <p id="res-closing" class="text-sm text-[#2a2928]"></p>
+            </div>
+          </div>
+
+          <div class="mb-5">
+            <p class="text-xs uppercase tracking-widest text-[#b8a177] mb-2">Checkpoints</p>
+            <div id="res-checkpoints"></div>
+          </div>
+
+          <div class="border-t border-[#d8d4cc] pt-4">
+            <p class="text-xs text-[#9a948d] mb-2">双方画像</p>
+            <div class="flex flex-wrap" id="res-profiles"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <button id="btn-save" class="btn btn-gold text-sm">
+            <i data-lucide="camera" class="w-4 h-4"></i>保存图片
+          </button>
+          <button id="btn-reset-result" class="btn btn-outline text-sm text-[#6b6560]">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>重新开始
+          </button>
+        </div>
+        <p id="save-status" class="text-center text-xs text-[#9a948d] h-4"></p>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'date_unlock_standalone_v1';
+
+      // ================= DATA =================
+
+      const LOCATIONS = {
+        relax: [
+          '精品手冲咖啡馆', '法式甜品沙龙', '古董茶室', '独立人文书店',
+          '香氛概念店', '黑胶唱片体验馆', '花艺定制工作室', '精品巧克力品鉴店',
+          '日式喫茶店', '小众香薰工坊'
+        ],
+        food: [
+          '主题西餐厅', '日系料理店', '火锅馆', '烤肉店', '轻食简餐店',
+          '夜市小吃街', '米其林推荐餐厅', '融合菜私厨', '炭火 omakase',
+          '法式小酒馆', '潮汕牛肉火锅', '粤式早茶酒楼', '露台 brunch 餐厅',
+          '分子料理体验店', '私房菜会所', '海鲜姿造餐厅'
+        ],
+        fun: [
+          '海洋馆', '动物园', '游乐园', '密室逃脱', '剧本杀馆', '电玩城',
+          '台球馆', '射箭馆', '手工 DIY 馆（陶艺/油画/手作饰品）',
+          '室内滑雪场', '室内冲浪馆', '马术俱乐部', '高尔夫练习场',
+          '击剑馆', '攀岩馆', '模拟飞行体验馆', 'VR 沉浸体验馆',
+          '香水 DIY 工坊', '银饰手作工作室'
+        ],
+        night: [
+          '清吧', '小酒馆', '江边观景台', '城市夜景天台', '灯光公园',
+          '夜市街区', '高空观景酒廊', '河畔游轮餐厅', '天台烛光酒吧',
+          '城市天际线观景台', '滨江步行大道', '星空露营基地',
+          'Livehouse 现场', '威士忌雪茄吧'
+        ],
+        outdoor: [
+          '城市公园', '草坪露营地', '湖边栈道', '花海景区', '骑行绿道',
+          '沙滩海边', '郊野森林公园', '山间徒步步道', '湖畔野餐营地',
+          '城市滨江绿道', '植物园温室', '湿地观鸟栈道'
+        ],
+        art: [
+          '美术馆', '展览馆', '文创街区', '复古市集', '影院', '音乐厅',
+          '小剧场', '当代艺术画廊', '独立摄影展', '古董家具展厅',
+          '复古胶片馆', '先锋话剧剧场', '古典音乐厅'
+        ]
+      };
+
+      const CATEGORIES = {
+        relax: '休闲治愈类',
+        food: '美食烟火类',
+        fun: '趣味玩乐类',
+        night: '夜景浪漫类',
+        outdoor: '户外松弛类',
+        art: '文艺小众类'
+      };
+
+      const TIME_SLOTS = [
+        { key: 'afternoon', label: '午后', time: '14:00 - 17:00', mood: '慵懒松弛，适合慢节奏开场' },
+        { key: 'evening', label: '傍晚', time: '17:00 - 19:30', mood: '光线柔和，适合见面与散步' },
+        { key: 'night', label: '夜间', time: '19:30 - 22:00', mood: '氛围微醺，适合深度互动' },
+        { key: 'fullday', label: '全天', time: '10:00 - 22:00', mood: '完整一天，适合探索多重场景' }
+      ];
+
+      const MBTI_LIST = ['ISTJ','ISFJ','INFJ','INTJ','ISTP','ISFP','INFP','INTP','ESTP','ESFP','ENFP','ENTP','ESTJ','ESFJ','ENFJ','ENTJ'];
+      const ZODIAC_LIST = ['白羊座','金牛座','双子座','巨蟹座','狮子座','处女座','天秤座','天蝎座','射手座','摩羯座','水瓶座','双鱼座'];
+
+      const MBTI_DATA = {
+        ISTJ: { traits: ['务实','可靠','注重细节'], bestVibe: 'quiet', bestEnergy: 'indoor', bestPlace: 'day', communication: '直接而具体', loveLanguage: '实际行动', stress: '计划被打乱', idealDate: '安静且有秩序的约会' },
+        ISFJ: { traits: ['温柔','体贴','忠诚'], bestVibe: 'quiet', bestEnergy: 'indoor', bestPlace: 'day', communication: '含蓄而温暖', loveLanguage: '细心照顾', stress: '冲突与批评', idealDate: '温馨且熟悉的场所' },
+        INFJ: { traits: ['理想主义','洞察','深度'], bestVibe: 'art', bestEnergy: 'indoor', bestPlace: 'night', communication: '意义导向', loveLanguage: '深度交流', stress: '表面应酬', idealDate: '能进行深入对话的地方' },
+        INTJ: { traits: ['战略','独立','理性'], bestVibe: 'art', bestEnergy: 'indoor', bestPlace: 'night', communication: '逻辑清晰', loveLanguage: '智力共鸣', stress: '无效率社交', idealDate: '有设计感的私密空间' },
+        ISTP: { traits: ['灵活','冒险','冷静'], bestVibe: 'lively', bestEnergy: 'outdoor', bestPlace: 'day', communication: '简洁行动派', loveLanguage: '共同体验', stress: '过度情感表达', idealDate: '可以动手或探索的活动' },
+        ISFP: { traits: ['艺术感','敏感','随和'], bestVibe: 'art', bestEnergy: 'indoor', bestPlace: 'day', communication: '非言语感受', loveLanguage: '陪伴与审美', stress: '被强迫表态', idealDate: '美术馆或自然场所' },
+        INFP: { traits: ['浪漫','内省','共情'], bestVibe: 'quiet', bestEnergy: 'indoor', bestPlace: 'night', communication: '情感丰富', loveLanguage: '真诚肯定', stress: '冷漠与功利', idealDate: '安静、有氛围的角落' },
+        INTP: { traits: ['好奇','分析','超脱'], bestVibe: 'quiet', bestEnergy: 'indoor', bestPlace: 'day', communication: '概念讨论', loveLanguage: '智力分享', stress: '社交表演', idealDate: '能讨论奇思妙想的地方' },
+        ESTP: { traits: ['活力','即兴','现实'], bestVibe: 'lively', bestEnergy: 'outdoor', bestPlace: 'day', communication: '直接行动', loveLanguage: '刺激体验', stress: '无聊与久坐', idealDate: '充满可能性的热闹场所' },
+        ESFP: { traits: ['热情','享乐','社交'], bestVibe: 'lively', bestEnergy: 'outdoor', bestPlace: 'day', communication: '热情表达', loveLanguage: '快乐陪伴', stress: '孤独与沉闷', idealDate: '好玩、有表演的地方' },
+        ENFP: { traits: ['热情','创意','理想'], bestVibe: 'lively', bestEnergy: 'outdoor', bestPlace: 'night', communication: '联想跳跃', loveLanguage: '鼓励与新奇', stress: '重复与限制', idealDate: '能激发灵感的多元场景' },
+        ENTP: { traits: ['机智','辩论','创新'], bestVibe: 'lively', bestEnergy: 'indoor', bestPlace: 'night', communication: '机锋往来', loveLanguage: '思想交锋', stress: '墨守成规', idealDate: '有话题性的场所' },
+        ESTJ: { traits: ['组织','负责','果断'], bestVibe: 'quiet', bestEnergy: 'indoor', bestPlace: 'day', communication: '目标明确', loveLanguage: '稳定承诺', stress: '混乱无序', idealDate: '安排得当的品质场所' },
+        ESFJ: { traits: ['热情','合群','关怀'], bestVibe: 'lively', bestEnergy: 'indoor', bestPlace: 'day', communication: '和谐互动', loveLanguage: '被需要', stress: '关系紧张', idealDate: '有人情味的社交场合' },
+        ENFJ: { traits: ['魅力','引导','共情'], bestVibe: 'lively', bestEnergy: 'indoor', bestPlace: 'night', communication: '深度连接', loveLanguage: '情感回应', stress: '关系失衡', idealDate: '能深度交流的浪漫场所' },
+        ENTJ: { traits: ['领导','效率','远见'], bestVibe: 'quiet', bestEnergy: 'indoor', bestPlace: 'night', communication: '果断坦诚', loveLanguage: '共同成长', stress: '低效拖延', idealDate: '高端且有目标感的场所' }
+      };
+
+      const ZODIAC_DATA = {
+        '白羊座': { traits: ['冲动','热情','勇敢'], bestVibe: 'lively', bestEnergy: 'outdoor', bestPlace: 'day', loveLanguage: '行动与惊喜', idealDate: '充满活力的户外冒险' },
+        '金牛座': { traits: ['稳重','感官','固执'], bestVibe: 'quiet', bestEnergy: 'indoor', bestPlace: 'day', loveLanguage: '美食与触感', idealDate: '舒适的美食与艺术空间' },
+        '双子座': { traits: ['好奇','善变','机智'], bestVibe: 'lively', bestEnergy: 'indoor', bestPlace: 'day', loveLanguage: '聊天与新鲜感', idealDate: '有趣且不断变化的场景' },
+        '巨蟹座': { traits: ['温柔','念旧','敏感'], bestVibe: 'quiet', bestEnergy: 'indoor', bestPlace: 'night', loveLanguage: '安全感与陪伴', idealDate: '温馨私密、像家一样的地方' },
+        '狮子座': { traits: ['自信','慷慨','戏剧'], bestVibe: 'lively', bestEnergy: 'outdoor', bestPlace: 'day', loveLanguage: '赞美与舞台', idealDate: '能受关注、有仪式感的场合' },
+        '处女座': { traits: ['细致','理性','完美'], bestVibe: 'quiet', bestEnergy: 'indoor', bestPlace: 'day', loveLanguage: '细节与帮助', idealDate: '精心安排、干净舒适的地方' },
+        '天秤座': { traits: ['优雅','犹豫','社交'], bestVibe: 'art', bestEnergy: 'indoor', bestPlace: 'night', loveLanguage: '美感与和谐', idealDate: '有审美、氛围平衡的场合' },
+        '天蝎座': { traits: ['神秘','专注','深刻'], bestVibe: 'quiet', bestEnergy: 'indoor', bestPlace: 'night', loveLanguage: '深度与忠诚', idealDate: '私密、有张力的空间' },
+        '射手座': { traits: ['自由','乐观','冒险'], bestVibe: 'lively', bestEnergy: 'outdoor', bestPlace: 'day', loveLanguage: '自由与探索', idealDate: '户外探险或旅行感体验' },
+        '摩羯座': { traits: ['自律','务实','沉稳'], bestVibe: 'quiet', bestEnergy: 'indoor', bestPlace: 'night', loveLanguage: '责任与时间', idealDate: '有品质、目标明确的场所' },
+        '水瓶座': { traits: ['独立','创新','理性'], bestVibe: 'art', bestEnergy: 'indoor', bestPlace: 'night', loveLanguage: '思想与空间', idealDate: '独特、反传统的体验' },
+        '双鱼座': { traits: ['浪漫','幻想','共情'], bestVibe: 'art', bestEnergy: 'indoor', bestPlace: 'night', loveLanguage: '浪漫与梦境', idealDate: '梦幻、有艺术气息的场景' }
+      };
+
+      const OPENING_LINES = [
+        '在约定地点碰面，先交换一个轻松的微笑',
+        '提前五分钟到达，给对方带一杯喜欢的饮品',
+        '见面时分享今天最期待的一件事',
+        '用一句轻松的玩笑打破最初的矜持',
+        '先散步十分钟，让身体和话题一起热起来',
+        '带上一枚小物件作为今天的"开场信物"'
+      ];
+
+      const CLOSING_LINES = [
+        '结束前留下一张拍立得，记录今天的专属画面',
+        '返程时一起走一段安静的路，不必急着填满沉默',
+        '分开前约定下一次见面的模糊主题',
+        '在分别时认真说一句今天最开心的瞬间',
+        '发一条语音给对方，只说一句晚安',
+        '把今天的小票或传单收好，当作纪念'
+      ];
+
+      const TIPS = [
+        '拍照时让身体自然侧向光源，轮廓会更柔和',
+        '选择靠窗或靠近光源的位置，氛围感更好',
+        '动作放慢一点，抓拍反而更自然',
+        '试着不看镜头，看向窗外或彼此',
+        '利用现场的几何线条构图，画面更干净',
+        '随身携带一小包纸巾和薄荷糖，细节加分',
+        '提前查好交通，避免约会前的焦虑',
+        '准备一两个"如果对方紧张"时的话题',
+        '不要一直看手机，把注意力放在当下',
+        '结束前留出 15 分钟空白，不被安排填满'
+      ];
+
+      const QUESTIONS = [
+        {
+          key: 'vibe',
+          question: '你们更想要哪种约会氛围？',
+          sub: '整体情绪的基调',
+          options: [
+            { value: 'quiet', label: '安静陪伴', desc: '低音量、慢节奏，享受不被打扰的相处' },
+            { value: 'lively', label: '热闹欢快', desc: '笑声不断、能量满满，像节日一样开心' },
+            { value: 'art', label: '文艺沉浸', desc: '艺术、展览、音乐，沉浸在审美体验中' },
+            { value: 'food', label: '美食烟火', desc: '从街头小吃到精致餐厅，味蕾先行' }
+          ]
+        },
+        {
+          key: 'energy',
+          question: '今天的能量场偏向哪里？',
+          sub: '活动空间偏好',
+          options: [
+            { value: 'outdoor', label: '户外探索', desc: '阳光、空气、自然或城市街头' },
+            { value: 'indoor', label: '室内安驻', desc: '温暖空间，不被天气打扰' }
+          ]
+        },
+        {
+          key: 'place',
+          question: '约会时间段更倾向？',
+          sub: '一天中的节奏',
+          options: [
+            { value: 'day', label: '白天见面', desc: '光线明亮，适合初次或轻松约会' },
+            { value: 'night', label: '夜间相聚', desc: '氛围更私密，适合深入交流' }
+          ]
+        },
+        {
+          key: 'conversationDepth',
+          question: '聊天时你们更喜欢？',
+          sub: '对话深度',
+          options: [
+            { value: 'smallTalk', label: '轻松闲聊', desc: '生活趣事、八卦、轻松话题' },
+            { value: 'deepTalk', label: '深度交流', desc: '价值观、梦想、内心感受' }
+          ]
+        },
+        {
+          key: 'pace',
+          question: '约会的节奏希望是？',
+          sub: '行程密度',
+          options: [
+            { value: 'slow', label: '缓慢松弛', desc: '一个地点待很久，不赶时间' },
+            { value: 'moderate', label: '张弛有度', desc: '2-3 个场景，有转场也有留白' },
+            { value: 'packed', label: '充实丰富', desc: '安排满满，体验多样' }
+          ]
+        },
+        {
+          key: 'surprises',
+          question: '对"惊喜"的态度？',
+          sub: '不可控元素',
+          options: [
+            { value: 'love', label: '喜欢惊喜', desc: '临时决定、神秘安排让人兴奋' },
+            { value: 'hate', label: '抗拒惊喜', desc: '更喜欢提前知道计划' },
+            { value: 'sometimes', label: '偶尔可以', desc: '小惊喜可以，但别打乱整体' }
+          ]
+        },
+        {
+          key: 'foodPref',
+          question: '饮食偏好更偏向？',
+          sub: '味蕾倾向',
+          options: [
+            { value: 'sweet', label: '甜食控', desc: '甜品、奶茶、巧克力优先' },
+            { value: 'savory', label: '咸鲜派', desc: '肉类、海鲜、主食系' },
+            { value: 'spicy', label: '无辣不欢', desc: '火锅、川菜、刺激口味' },
+            { value: 'light', label: '清淡健康', desc: '轻食、日料、蔬果系' }
+          ]
+        },
+        {
+          key: 'photoStyle',
+          question: '拍照记录的习惯？',
+          sub: '影像记忆',
+          options: [
+            { value: 'candid', label: '抓拍自然', desc: '喜欢不经意的瞬间' },
+            { value: 'posed', label: '精心摆拍', desc: '角度、构图都要讲究' },
+            { value: 'none', label: '不常拍照', desc: '更想用心记住当下' }
+          ]
+        },
+        {
+          key: 'music',
+          question: '约会背景音乐偏好？',
+          sub: '听觉氛围',
+          options: [
+            { value: 'jazz', label: '爵士/轻音乐', desc: '慵懒、有质感' },
+            { value: 'pop', label: '流行/轻快', desc: '熟悉、容易哼唱' },
+            { value: 'classical', label: '古典/器乐', desc: '优雅、不抢戏' },
+            { value: 'none', label: '不需要音乐', desc: '对话就是背景音乐' }
+          ]
+        },
+        {
+          key: 'giftPref',
+          question: '如果送小礼物，更倾向？',
+          sub: '礼物哲学',
+          options: [
+            { value: 'experience', label: '共同体验', desc: '门票、课程、一次出行' },
+            { value: 'handmade', label: '手工心意', desc: '自己制作或写点什么' },
+            { value: 'practical', label: '实用贴心', desc: '对方日常能用上的东西' },
+            { value: 'surprise', label: '神秘惊喜', desc: '不按常理出牌的小物件' }
+          ]
+        },
+        {
+          key: 'contactFreq',
+          question: '相处时希望联系密度？',
+          sub: '亲密距离',
+          options: [
+            { value: 'constant', label: '高频互动', desc: '聊天、牵手、眼神不断' },
+            { value: 'moderate', label: '自然相处', desc: '有话说时聊，安静时不尴尬' },
+            { value: 'independent', label: '各自自在', desc: '偶尔独处也能很舒服' }
+          ]
+        },
+        {
+          key: 'decisionStyle',
+          question: '做决定的方式？',
+          sub: '计划风格',
+          options: [
+            { value: 'planner', label: '提前规划', desc: '查好路线、订好座位才安心' },
+            { value: 'spontaneous', label: '随性而为', desc: '走到哪算哪，临时起意更有趣' }
+          ]
+        },
+        {
+          key: 'socialSetting',
+          question: '约会场景希望？',
+          sub: '社交环境',
+          options: [
+            { value: 'justUs', label: '只有我们', desc: '两个人的私密空间' },
+            { value: 'smallGroup', label: '三五好友', desc: '偶尔有共同朋友在场更放松' },
+            { value: 'crowdOk', label: '人群中也行', desc: '热闹场合反而更自在' }
+          ]
+        },
+        {
+          key: 'activityPref',
+          question: '活动类型更想？',
+          sub: '参与方式',
+          options: [
+            { value: 'create', label: '一起创造', desc: '做手工、做饭、画画' },
+            { value: 'watch', label: '共同观赏', desc: '看电影、展览、演出' },
+            { value: 'compete', label: '轻度竞技', desc: '台球、游戏、运动' },
+            { value: 'explore', label: '探索未知', desc: 'Citywalk、探店、旅行' }
+          ]
+        },
+        {
+          key: 'comfortZone',
+          question: '对"新鲜感"的接受度？',
+          sub: '舒适区',
+          options: [
+            { value: 'familiar', label: '熟悉更安全', desc: '去过的店、熟悉的路' },
+            { value: 'new', label: '新鲜更刺激', desc: '全新地点、未知体验' }
+          ]
+        },
+        {
+          key: 'endingStyle',
+          question: '约会结束时你们更想？',
+          sub: '收尾方式',
+          options: [
+            { value: 'longGoodbye', label: '慢慢告别', desc: '多聊一会儿，舍不得走' },
+            { value: 'quickGoodbye', label: '干脆道别', desc: '留点余韵，下次再见' },
+            { value: 'openEnded', label: '开放式结局', desc: '顺其自然，看感觉决定' }
+          ]
+        },
+        {
+          key: 'humorType',
+          question: '你们更吃哪种类型的幽默？',
+          sub: '笑点风格',
+          options: [
+            { value: 'witty', label: '机智吐槽', desc: '反应快、有梗' },
+            { value: 'silly', label: '搞怪可爱', desc: '无厘头、一起犯傻' },
+            { value: 'dry', label: '冷幽默', desc: '面无表情的包袱' },
+            { value: 'gentle', label: '温柔俏皮', desc: '暖心的玩笑' }
+          ]
+        },
+        {
+          key: 'memoryKeeping',
+          question: '如何保存这次约会的记忆？',
+          sub: '纪念方式',
+          options: [
+            { value: 'photos', label: '拍照存档', desc: '用照片串起今天' },
+            { value: 'journal', label: '文字记录', desc: '写下感受和细节' },
+            { value: 'mental', label: '记在心里', desc: '不刻意记录，感受最重要' },
+            { value: 'souvenir', label: '收集信物', desc: '小票、花瓣、任何实物' }
+          ]
+        }
+      ];
+
+      // ================= STATE =================
+
+      function createEmptyState() {
+        return {
+          phase: 'home',
+          profiles: { self: {}, partner: {} },
+          answers: {},
+          quizIndex: 0,
+          miniGameType: null,
+          miniGameDone: false,
+          result: null
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) { console.warn('load state failed', e); }
+        return createEmptyState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) { console.warn('save state failed', e); }
+      }
+
+      let state = loadState();
+
+      // ================= HELPERS =================
+
+      function sample(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function sampleUnique(arr, n) {
+        const copy = arr.slice();
+        const out = [];
+        while (out.length < n && copy.length) {
+          const i = Math.floor(Math.random() * copy.length);
+          out.push(copy.splice(i, 1)[0]);
+        }
+        return out;
+      }
+
+      function seededRandom(seed) {
+        let s = seed || Date.now();
+        return function () {
+          s = (s * 9301 + 49297) % 233280;
+          return s / 233280;
+        };
+      }
+
+      function navTo(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        const target = document.getElementById('page-' + id);
+        if (target) {
+          target.classList.add('active');
+          target.scrollTop = 0;
+        }
+        window.scrollTo(0, 0);
+        state.phase = id;
+        saveState();
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('save-status');
+        if (!el) return;
+        el.textContent = msg;
+        setTimeout(() => el.textContent = '', 2000);
+      }
+
+      // ================= UI SETUP =================
+
+      function populateSelects() {
+        const mbtiSel = [document.getElementById('self-mbti'), document.getElementById('partner-mbti')];
+        const zodSel = [document.getElementById('self-zodiac'), document.getElementById('partner-zodiac')];
+        MBTI_LIST.forEach(t => {
+          mbtiSel.forEach(s => s.add(new Option(t, t)));
+        });
+        ZODIAC_LIST.forEach(z => {
+          zodSel.forEach(s => s.add(new Option(z, z)));
+        });
+      }
+
+      function restoreProfile() {
+        if (state.profiles.self.mbti) document.getElementById('self-mbti').value = state.profiles.self.mbti;
+        if (state.profiles.self.zodiac) document.getElementById('self-zodiac').value = state.profiles.self.zodiac;
+        if (state.profiles.partner.mbti) document.getElementById('partner-mbti').value = state.profiles.partner.mbti;
+        if (state.profiles.partner.zodiac) document.getElementById('partner-zodiac').value = state.profiles.partner.zodiac;
+      }
+
+      // ================= GENERATION =================
+
+      function deriveCategory() {
+        const { self, partner } = state.profiles;
+        const a = state.answers;
+        const scores = { relax:0, food:0, fun:0, night:0, outdoor:0, art:0 };
+
+        // quiz weights (heaviest)
+        if (a.vibe === 'quiet') scores.relax += 3;
+        if (a.vibe === 'lively') scores.fun += 3;
+        if (a.vibe === 'art') scores.art += 4;
+        if (a.vibe === 'food') scores.food += 4;
+        if (a.energy === 'outdoor') scores.outdoor += 3;
+        if (a.energy === 'indoor') scores.relax += 1;
+        if (a.place === 'day') { scores.relax += 1; scores.fun += 1; scores.outdoor += 1; }
+        if (a.place === 'night') scores.night += 3;
+        if (a.activityPref === 'create') scores.art += 2;
+        if (a.activityPref === 'watch') scores.art += 1;
+        if (a.activityPref === 'compete') scores.fun += 2;
+        if (a.activityPref === 'explore') scores.outdoor += 2;
+        if (a.foodPref && a.vibe !== 'food') scores.food += 1;
+        if (a.music === 'jazz') scores.relax += 1;
+        if (a.music === 'classical') scores.art += 1;
+
+        // MBTI / zodiac weights
+        const vibeMap = { quiet: 'relax', lively: 'fun', art: 'art' };
+        [self, partner].forEach(p => {
+          if (p.mbti && MBTI_DATA[p.mbti]) {
+            const d = MBTI_DATA[p.mbti];
+            const mappedVibe = vibeMap[d.bestVibe] || d.bestVibe;
+            if (scores[mappedVibe] !== undefined) scores[mappedVibe] += 1;
+            if (d.bestEnergy === 'outdoor') scores.outdoor += 1;
+            if (d.bestPlace === 'night') scores.night += 1;
+          }
+          if (p.zodiac && ZODIAC_DATA[p.zodiac]) {
+            const z = ZODIAC_DATA[p.zodiac];
+            const mappedVibe = vibeMap[z.bestVibe] || z.bestVibe;
+            if (scores[mappedVibe] !== undefined) scores[mappedVibe] += 1;
+            if (z.bestEnergy === 'outdoor') scores.outdoor += 1;
+            if (z.bestPlace === 'night') scores.night += 1;
+          }
+        });
+
+        // tie-break by quiz vibe
+        if (a.vibe === 'quiet' && scores.relax === Math.max(...Object.values(scores))) return 'relax';
+        if (a.vibe === 'lively' && scores.fun === Math.max(...Object.values(scores))) return 'fun';
+        if (a.vibe === 'art' && scores.art === Math.max(...Object.values(scores))) return 'art';
+        if (a.vibe === 'food' && scores.food === Math.max(...Object.values(scores))) return 'food';
+
+        return Object.keys(scores).reduce((a, b) => scores[a] >= scores[b] ? a : b);
+      }
+
+      function deriveTime() {
+        const { self, partner } = state.profiles;
+        const a = state.answers;
+        const scores = { afternoon:0, evening:0, night:0, fullday:0 };
+
+        if (a.place === 'day') { scores.afternoon += 3; scores.evening += 1; }
+        if (a.place === 'night') scores.night += 3;
+        if (a.pace === 'packed') scores.fullday += 2;
+        if (a.pace === 'slow') scores.afternoon += 1;
+        if (a.energy === 'outdoor') scores.afternoon += 1;
+
+        [self, partner].forEach(p => {
+          if (p.mbti && MBTI_DATA[p.mbti]) {
+            const d = MBTI_DATA[p.mbti];
+            if (d.bestPlace === 'day') scores.afternoon += 1;
+            if (d.bestPlace === 'night') scores.night += 1;
+            if (d.bestEnergy === 'outdoor') scores.evening += 1;
+          }
+          if (p.zodiac && ZODIAC_DATA[p.zodiac]) {
+            const z = ZODIAC_DATA[p.zodiac];
+            if (z.bestPlace === 'day') scores.afternoon += 1;
+            if (z.bestPlace === 'night') scores.night += 1;
+          }
+        });
+
+        const key = Object.keys(scores).reduce((a, b) => scores[a] >= scores[b] ? a : b);
+        return TIME_SLOTS.find(t => t.key === key);
+      }
+
+      function deriveLocationName(category) {
+        const list = LOCATIONS[category] || LOCATIONS.relax;
+        return sample(list);
+      }
+
+      function generatePlan(category, time, location) {
+        const { self, partner } = state.profiles;
+        const a = state.answers;
+        const mbtis = [self.mbti, partner.mbti].filter(Boolean).map(m => MBTI_DATA[m]);
+        const zodiacs = [self.zodiac, partner.zodiac].filter(Boolean).map(z => ZODIAC_DATA[z]);
+
+        // opening
+        const commStyles = mbtis.map(m => m.communication);
+        const loveLangs = [...mbtis.map(m => m.loveLanguage), ...zodiacs.map(z => z.loveLanguage)];
+        const openingPool = [
+          sample(OPENING_LINES),
+          commStyles[0] ? `用你们偏好的${commStyles[0]}方式开场：先交换一个轻松的微笑` : sample(OPENING_LINES),
+          loveLangs[0] ? `用${loveLangs[0]}开启今天：提前五分钟到达，给对方带一杯喜欢的饮品` : sample(OPENING_LINES)
+        ];
+
+        // core
+        const activityMap = {
+          create: `一起动手做点什么，在「${location}」留下共同完成的小作品`,
+          watch: `并肩观赏，在「${location}」分享彼此注意到的细节`,
+          compete: `来一点轻松的小较量，在「${location}」制造欢乐的胜负`,
+          explore: `像探险一样走进「${location}」，发现属于你们的新鲜角落`
+        };
+        const coreBase = activityMap[a.activityPref] || `在「${location}」停留，感受这里的氛围`;
+        const duration = time.key === 'fullday' ? '2 - 3 小时' : '1.5 - 2 小时';
+        const core = `${coreBase}，停留约 ${duration}。${sample(['拍下三个细节', '找到一件共同喜欢的东西', '完成一次互动小游戏', '互换一个秘密'])}。`;
+
+        // food
+        const foodMap = {
+          sweet: time.key === 'afternoon' ? '下午茶时段：分享一份甜点与手冲咖啡' : '餐后找一家甜品店，用甜味收尾',
+          savory: time.key === 'afternoon' ? '下午茶也可以来点小食，咸鲜口味更解馋' : '正餐选择一家口碑扎实的餐厅，吃得满足',
+          spicy: time.key === 'afternoon' ? '下午来点刺激的：火锅或麻辣小食' : '晚餐安排一顿热辣的火锅或川菜',
+          light: time.key === 'afternoon' ? '轻食下午茶：沙拉、果茶、低负担' : '晚餐选一家轻食或日料，保持清爽'
+        };
+        const food = foodMap[a.foodPref] || (time.key === 'afternoon'
+          ? '下午茶时段：分享一份甜点与手冲咖啡'
+          : time.key === 'evening'
+            ? '傍晚转场：找一家氛围轻松的小馆落座'
+            : '夜晚正餐：选择有观景或现场音乐的餐厅');
+
+        // closing
+        const closingMap = {
+          longGoodbye: '结束前再多待一会儿，把今天的余温拉长',
+          quickGoodbye: '干脆地道别，把最好的感觉留到下一次',
+          openEnded: '看感觉决定结尾，也许转场，也许就此晚安'
+        };
+        const closingPool = [sample(CLOSING_LINES), closingMap[a.endingStyle] || sample(CLOSING_LINES)];
+
+        return {
+          opening: sample(openingPool),
+          core,
+          food,
+          closing: sample(closingPool)
+        };
+      }
+
+      function generateCheckpoints(category) {
+        const names = sampleUnique(LOCATIONS[category], Math.min(5, LOCATIONS[category].length));
+        const notes = ['慢节奏开场', '核心体验停留', '转场过渡', '氛围高光', '自由探索'];
+        return names.map((name, i) => ({
+          name,
+          order: i + 1,
+          note: notes[i] || '自由探索',
+          tip: sample(TIPS)
+        }));
+      }
+
+      function generateResult() {
+        const category = deriveCategory();
+        const time = deriveTime();
+        const location = deriveLocationName(category);
+        const categoryName = CATEGORIES[category];
+        const plan = generatePlan(category, time, location);
+        const checkpoints = generateCheckpoints(category);
+
+        const { self, partner } = state.profiles;
+        const mbtiPair = [self.mbti, partner.mbti].filter(Boolean).join(' × ') || '未知';
+        const zodiacPair = [self.zodiac, partner.zodiac].filter(Boolean).join(' × ') || '未知';
+
+        const messages = [
+          '今天的约会不需要完美，只需要属于你们。愿这份小计划，成为下一次见面的起点。',
+          '最好的约会不是去哪里，而是和谁一起。愿你们在「' + location + '」留下温柔回忆。',
+          mbtiPair + ' 与 ' + zodiacPair + ' 的组合，像一首尚未写完的诗。今天，写下第一段。',
+          '不需要赶时间，也不需要取悦世界。今天，只为你们两个人而存在。'
+        ];
+
+        state.result = {
+          category, categoryName, time, location, plan, checkpoints,
+          message: sample(messages)
+        };
+        saveState();
+        return state.result;
+      }
+
+      // ================= QUIZ =================
+
+      function renderQuiz() {
+        const q = QUESTIONS[state.quizIndex];
+        document.getElementById('quiz-counter').textContent = (state.quizIndex + 1) + ' / ' + QUESTIONS.length;
+        document.getElementById('quiz-progress').style.width = ((state.quizIndex + 1) / QUESTIONS.length * 100) + '%';
+        document.getElementById('quiz-question').textContent = q.question;
+        document.getElementById('quiz-sub').textContent = q.sub;
+
+        const optsEl = document.getElementById('quiz-options');
+        optsEl.innerHTML = '';
+        q.options.forEach(opt => {
+          const el = document.createElement('button');
+          el.className = 'option' + (state.answers[q.key] === opt.value ? ' selected' : '');
+          el.innerHTML = `<div class="option-title">${opt.label}</div><div class="option-desc">${opt.desc}</div>`;
+          el.addEventListener('click', () => {
+            state.answers[q.key] = opt.value;
+            renderQuiz();
+            saveState();
+          });
+          optsEl.appendChild(el);
+        });
+
+        document.getElementById('btn-quiz-prev').disabled = state.quizIndex === 0;
+        document.getElementById('btn-quiz-prev').style.opacity = state.quizIndex === 0 ? 0.4 : 1;
+        document.getElementById('btn-quiz-next').textContent = state.quizIndex === QUESTIONS.length - 1 ? '完成问卷' : '下一题';
+      }
+
+      function goNextQuiz() {
+        const q = QUESTIONS[state.quizIndex];
+        if (!state.answers[q.key]) {
+          const card = document.getElementById('quiz-card');
+          card.style.animation = 'none';
+          card.offsetHeight; // reflow
+          card.style.animation = 'popIn 0.3s ease';
+          return;
+        }
+        if (state.quizIndex < QUESTIONS.length - 1) {
+          state.quizIndex++;
+          renderQuiz();
+          saveState();
+        } else {
+          state.phase = 'minigame';
+          navTo('minigame');
+          initMiniGame();
+        }
+      }
+
+      // ================= MINI-GAMES =================
+
+      const MINI_GAME_TYPES = ['dots', 'memory', 'rhythm'];
+      const MEMORY_ICONS = ['☕','🌿','🎨','🎵','🌙','📖','🌸','🍰'];
+
+      function initMiniGame() {
+        if (!state.miniGameType) state.miniGameType = sample(MINI_GAME_TYPES);
+        state.miniGameDone = false;
+        saveState();
+
+        document.getElementById('minigame-intro').classList.remove('hidden');
+        document.getElementById('minigame-board').classList.add('hidden');
+        document.getElementById('minigame-board').innerHTML = '';
+        document.getElementById('minigame-status').textContent = '准备开始';
+        document.getElementById('minigame-timer').textContent = '';
+
+        const instructions = {
+          dots: '在 10 秒内点击所有出现的光点，完成即可解锁。',
+          memory: '翻开卡牌，找到 8 对相同图案，全部配对即可解锁。',
+          rhythm: '点击脉冲按钮，在它最大的时候命中，完成 3 轮即可解锁。'
+        };
+        document.getElementById('minigame-instruction').textContent = instructions[state.miniGameType];
+      }
+
+      function startMiniGame() {
+        document.getElementById('minigame-intro').classList.add('hidden');
+        document.getElementById('minigame-board').classList.remove('hidden');
+        if (state.miniGameType === 'dots') startDotsGame();
+        if (state.miniGameType === 'memory') startMemoryGame();
+        if (state.miniGameType === 'rhythm') startRhythmGame();
+      }
+
+      // Dots
+      function startDotsGame() {
+        const board = document.getElementById('minigame-board');
+        board.innerHTML = '';
+        board.className = 'w-full relative h-[320px] bg-[#efece6] rounded-xl border border-[#d8d4cc] overflow-hidden';
+        let remaining = 10;
+        let timeLeft = 10;
+        document.getElementById('minigame-status').textContent = '点击所有光点';
+        document.getElementById('minigame-timer').textContent = timeLeft + 's';
+
+        for (let i = 0; i < 10; i++) spawnDot(board, i + 1);
+
+        const timer = setInterval(() => {
+          timeLeft--;
+          document.getElementById('minigame-timer').textContent = timeLeft + 's';
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            endMiniGame(false);
+          }
+        }, 1000);
+
+        function spawnDot(board, num) {
+          const dot = document.createElement('div');
+          dot.className = 'dot';
+          dot.textContent = num;
+          const maxX = board.clientWidth - 50;
+          const maxY = board.clientHeight - 50;
+          dot.style.left = (10 + Math.random() * maxX) + 'px';
+          dot.style.top = (10 + Math.random() * maxY) + 'px';
+          dot.addEventListener('click', () => {
+            if (dot.classList.contains('popped')) return;
+            dot.classList.add('popped');
+            remaining--;
+            document.getElementById('minigame-status').textContent = `还剩 ${remaining} 个`;
+            if (remaining === 0) {
+              clearInterval(timer);
+              endMiniGame(true);
+            }
+          });
+          board.appendChild(dot);
+        }
+      }
+
+      // Memory
+      function startMemoryGame() {
+        const board = document.getElementById('minigame-board');
+        board.innerHTML = '';
+        board.className = 'w-full';
+
+        const grid = document.createElement('div');
+        grid.className = 'memory-grid';
+        const pairs = [...MEMORY_ICONS, ...MEMORY_ICONS].sort(() => Math.random() - 0.5);
+
+        let flipped = [];
+        let matched = 0;
+        let lock = false;
+        document.getElementById('minigame-status').textContent = '找到所有配对';
+        document.getElementById('minigame-timer').textContent = '';
+
+        pairs.forEach((icon, idx) => {
+          const card = document.createElement('div');
+          card.className = 'memory-card';
+          card.dataset.icon = icon;
+          card.innerHTML = `<div class="front">${icon}</div><div class="back"><i data-lucide="heart" class="w-6 h-6 text-[#b8a177]"></i></div>`;
+          card.addEventListener('click', () => {
+            if (lock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+            card.classList.add('flipped');
+            lucide.createIcons();
+            flipped.push(card);
+            if (flipped.length === 2) {
+              lock = true;
+              if (flipped[0].dataset.icon === flipped[1].dataset.icon) {
+                setTimeout(() => {
+                  flipped.forEach(c => c.classList.add('matched'));
+                  flipped = [];
+                  lock = false;
+                  matched++;
+                  document.getElementById('minigame-status').textContent = `已配对 ${matched} / 8`;
+                  if (matched === 8) endMiniGame(true);
+                }, 400);
+              } else {
+                setTimeout(() => {
+                  flipped.forEach(c => c.classList.remove('flipped'));
+                  flipped = [];
+                  lock = false;
+                }, 800);
+              }
+            }
+          });
+          grid.appendChild(card);
+        });
+        board.appendChild(grid);
+        lucide.createIcons();
+      }
+
+      // Rhythm
+      function startRhythmGame() {
+        const board = document.getElementById('minigame-board');
+        board.innerHTML = '';
+        board.className = 'w-full flex flex-col items-center justify-center h-[320px]';
+
+        let round = 0;
+        const totalRounds = 3;
+        const scaleEl = document.createElement('div');
+        scaleEl.className = 'text-[#6b6560] text-sm mb-6';
+        board.appendChild(scaleEl);
+
+        const btnWrap = document.createElement('div');
+        btnWrap.style.position = 'relative';
+        const ring = document.createElement('div');
+        ring.className = 'pulse-ring';
+        const btn = document.createElement('button');
+        btn.className = 'pulse-btn';
+        btn.innerHTML = '<span>点击</span>';
+        btnWrap.appendChild(ring);
+        btnWrap.appendChild(btn);
+        board.appendChild(btnWrap);
+
+        document.getElementById('minigame-status').textContent = `节奏点击 ${round + 1} / ${totalRounds}`;
+        document.getElementById('minigame-timer').textContent = '等按钮最大时点击';
+
+        btn.addEventListener('click', () => {
+          const size = parseFloat(getComputedStyle(ring).transform.split(',')[0].slice(7) || 1);
+          const hit = size >= 1.1;
+          if (hit) {
+            round++;
+            document.getElementById('minigame-status').textContent = `节奏点击 ${Math.min(round + 1, totalRounds)} / ${totalRounds}`;
+            scaleEl.textContent = '命中！';
+            scaleEl.style.color = '#b8a177';
+            if (round >= totalRounds) {
+              endMiniGame(true);
+            } else {
+              setTimeout(() => { scaleEl.textContent = ''; scaleEl.style.color = '#6b6560'; }, 400);
+            }
+          } else {
+            scaleEl.textContent = '还不够大，再等等';
+            scaleEl.style.color = '#8f7d5a';
+          }
+        });
+      }
+
+      function endMiniGame(success) {
+        const board = document.getElementById('minigame-board');
+        if (success) {
+          state.miniGameDone = true;
+          saveState();
+          board.innerHTML = `
+            <div class="text-center fade-in">
+              <div class="w-16 h-16 rounded-full bg-[#b8a177] text-[#fffdf9] flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="unlock" class="w-8 h-8"></i>
+              </div>
+              <p class="text-[#2a2928] font-semibold mb-2">解锁成功</p>
+              <button id="btn-minigame-next" class="btn btn-primary">进入解锁阶段</button>
+            </div>`;
+          lucide.createIcons();
+          document.getElementById('btn-minigame-next').addEventListener('click', () => {
+            if (!state.result) generateResult();
+            navTo('unlock-time');
+            renderUnlockTime();
+          });
+        } else {
+          board.innerHTML = `
+            <div class="text-center fade-in">
+              <div class="w-16 h-16 rounded-full bg-[#e2ddd3] text-[#6b6560] flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="refresh-cw" class="w-8 h-8"></i>
+              </div>
+              <p class="text-[#2a2928] font-semibold mb-2">时间到，再试一次</p>
+              <button id="btn-minigame-retry" class="btn btn-primary">重试</button>
+            </div>`;
+          lucide.createIcons();
+          document.getElementById('btn-minigame-retry').addEventListener('click', startMiniGame);
+        }
+        document.getElementById('minigame-status').textContent = success ? '已完成' : '失败';
+        document.getElementById('minigame-timer').textContent = '';
+      }
+
+      // ================= UNLOCK RENDERS =================
+
+      function renderUnlockTime() {
+        const r = state.result;
+        document.getElementById('time-label').textContent = r.time.key;
+        document.getElementById('time-value').textContent = r.time.label;
+        document.getElementById('time-range').textContent = r.time.time;
+        document.getElementById('time-mood').textContent = r.time.mood;
+      }
+
+      function renderUnlockLocation() {
+        const r = state.result;
+        document.getElementById('loc-category').textContent = r.categoryName;
+        document.getElementById('loc-name').textContent = r.location;
+        const tagsEl = document.getElementById('loc-tags');
+        tagsEl.innerHTML = '';
+        const tags = [state.profiles.self.mbti, state.profiles.partner.mbti, state.profiles.self.zodiac, state.profiles.partner.zodiac].filter(Boolean);
+        tags.forEach(t => {
+          const span = document.createElement('span');
+          span.className = 'tag';
+          span.textContent = t;
+          tagsEl.appendChild(span);
+        });
+      }
+
+      function renderUnlockPlan() {
+        const r = state.result;
+        document.getElementById('plan-opening').textContent = r.plan.opening;
+        document.getElementById('plan-core').textContent = r.plan.core;
+        document.getElementById('plan-food').textContent = r.plan.food;
+        document.getElementById('plan-closing').textContent = r.plan.closing;
+      }
+
+      function renderUnlockCheckpoints() {
+        const list = document.getElementById('checkpoints-list');
+        list.innerHTML = '';
+        state.result.checkpoints.forEach((cp, i) => {
+          const div = document.createElement('div');
+          div.className = 'checkpoint fade-in stagger-' + (i + 1);
+          div.innerHTML = `
+            <div class="checkpoint-num">${cp.order}</div>
+            <div>
+              <p class="font-semibold text-[#2a2928] text-sm">${cp.name}</p>
+              <p class="text-xs text-[#9a948d] mb-1">${cp.note}</p>
+              <p class="text-xs text-[#6b6560]"><span class="text-[#b8a177]">Tip：</span>${cp.tip}</p>
+            </div>`;
+          list.appendChild(div);
+        });
+      }
+
+      function renderResult() {
+        const r = state.result;
+        document.getElementById('result-message').textContent = r.message;
+        document.getElementById('res-time').textContent = r.time.label + ' ' + r.time.time;
+        document.getElementById('res-category').textContent = r.categoryName;
+        document.getElementById('res-location').textContent = r.location;
+        document.getElementById('res-opening').textContent = r.plan.opening;
+        document.getElementById('res-core').textContent = r.plan.core;
+        document.getElementById('res-food').textContent = r.plan.food;
+        document.getElementById('res-closing').textContent = r.plan.closing;
+
+        const cpEl = document.getElementById('res-checkpoints');
+        cpEl.innerHTML = '';
+        r.checkpoints.forEach(cp => {
+          const row = document.createElement('div');
+          row.className = 'flex gap-2 text-sm mb-2';
+          row.innerHTML = `<span class="text-[#b8a177] font-bold">${cp.order}.</span><span class="text-[#2a2928]">${cp.name}</span><span class="text-[#9a948d] text-xs ml-auto">${cp.note}</span>`;
+          cpEl.appendChild(row);
+        });
+
+        const profEl = document.getElementById('res-profiles');
+        profEl.innerHTML = '';
+        const addTag = (label, val, gold) => {
+          const s = document.createElement('span');
+          s.className = 'tag' + (gold ? ' tag-gold' : '');
+          s.textContent = `${label} ${val}`;
+          profEl.appendChild(s);
+        };
+        addTag('你', state.profiles.self.mbti, true);
+        addTag('你', state.profiles.self.zodiac);
+        addTag('TA', state.profiles.partner.mbti, true);
+        addTag('TA', state.profiles.partner.zodiac);
+      }
+
+      // ================= SAVE IMAGE =================
+
+      function saveImage() {
+        const card = document.getElementById('result-capture');
+        if (!card) return;
+        showToast('正在生成图片…');
+
+        if (typeof html2canvas !== 'undefined') {
+          html2canvas(card, {
+            backgroundColor: '#fffdf9',
+            scale: 2,
+            useCORS: true,
+            logging: false
+          }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = '浪漫解锁-约会方案.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('图片已保存');
+          }).catch(err => {
+            console.error(err);
+            fallbackSave(card);
+          });
+        } else {
+          fallbackSave(card);
+        }
+      }
+
+      function fallbackSave(card) {
+        try {
+          const canvas = document.createElement('canvas');
+          const rect = card.getBoundingClientRect();
+          const scale = 2;
+          canvas.width = rect.width * scale;
+          canvas.height = rect.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+          ctx.fillStyle = '#fffdf9';
+          ctx.fillRect(0, 0, rect.width, rect.height);
+
+          // simple text render of result
+          ctx.fillStyle = '#b8a177';
+          ctx.font = '10px "Noto Sans SC", sans-serif';
+          ctx.fillText('Date Unlock', 24, 36);
+          ctx.fillStyle = '#2a2928';
+          ctx.font = 'bold 22px "Noto Serif SC", serif';
+          ctx.fillText('浪漫解锁', 24, 64);
+
+          const text = card.innerText.split('\n').filter(l => l.trim());
+          ctx.font = '12px "Noto Sans SC", sans-serif';
+          ctx.fillStyle = '#2a2928';
+          let y = 100;
+          text.slice(4).forEach(line => {
+            if (y > rect.height - 30) return;
+            ctx.fillText(line.trim().substring(0, 42), 24, y);
+            y += 20;
+          });
+
+          const link = document.createElement('a');
+          link.download = '浪漫解锁-约会方案.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('已生成简化图片');
+        } catch (e) {
+          window.print();
+          showToast('已唤起打印');
+        }
+      }
+
+      // ================= EVENT BINDING =================
+
+      function bindEvents() {
+        document.getElementById('btn-start').addEventListener('click', () => {
+          state.phase = 'profile';
+          navTo('profile');
+        });
+
+        document.querySelectorAll('.btn-back').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const map = { profile: 'home', quiz: 'profile', minigame: 'quiz' };
+            const target = map[state.phase] || 'home';
+            navTo(target);
+            if (target === 'quiz') renderQuiz();
+          });
+        });
+
+        document.getElementById('btn-profile-next').addEventListener('click', () => {
+          const selfMbti = document.getElementById('self-mbti').value;
+          const selfZod = document.getElementById('self-zodiac').value;
+          const partnerMbti = document.getElementById('partner-mbti').value;
+          const partnerZod = document.getElementById('partner-zodiac').value;
+          if (!selfMbti || !selfZod || !partnerMbti || !partnerZod) {
+            document.getElementById('profile-error').classList.remove('hidden');
+            return;
+          }
+          document.getElementById('profile-error').classList.add('hidden');
+          state.profiles.self = { mbti: selfMbti, zodiac: selfZod };
+          state.profiles.partner = { mbti: partnerMbti, zodiac: partnerZod };
+          state.phase = 'quiz';
+          saveState();
+          navTo('quiz');
+          renderQuiz();
+        });
+
+        document.getElementById('btn-quiz-next').addEventListener('click', goNextQuiz);
+        document.getElementById('btn-quiz-prev').addEventListener('click', () => {
+          if (state.quizIndex > 0) {
+            state.quizIndex--;
+            renderQuiz();
+            saveState();
+          }
+        });
+
+        document.getElementById('btn-start-minigame').addEventListener('click', startMiniGame);
+
+        document.getElementById('btn-time-next').addEventListener('click', () => {
+          navTo('unlock-location');
+          renderUnlockLocation();
+        });
+        document.getElementById('btn-loc-next').addEventListener('click', () => {
+          navTo('unlock-plan');
+          renderUnlockPlan();
+        });
+        document.getElementById('btn-plan-next').addEventListener('click', () => {
+          navTo('unlock-checkpoints');
+          renderUnlockCheckpoints();
+        });
+        document.getElementById('btn-checkpoints-next').addEventListener('click', () => {
+          navTo('result');
+          renderResult();
+        });
+
+        document.getElementById('btn-save').addEventListener('click', saveImage);
+
+        const reset = () => {
+          if (confirm('确定要重置所有进度吗？')) {
+            state = createEmptyState();
+            saveState();
+            document.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
+            navTo('home');
+          }
+        };
+        document.getElementById('btn-reset-home').addEventListener('click', reset);
+        document.getElementById('btn-reset-result').addEventListener('click', reset);
+      }
+
+      // ================= INIT =================
+
+      function init() {
+        populateSelects();
+        restoreProfile();
+        bindEvents();
+
+        // resume phase
+        const phase = state.phase || 'home';
+
+        // Defensive: if resuming at unlock/result pages without a result, generate one
+        if (['unlock-time', 'unlock-location', 'unlock-plan', 'unlock-checkpoints', 'result'].includes(phase) && !state.result) {
+          generateResult();
+        }
+
+        navTo(phase);
+
+        if (phase === 'quiz') renderQuiz();
+        if (phase === 'minigame') initMiniGame();
+        if (phase === 'unlock-time') renderUnlockTime();
+        if (phase === 'unlock-location') renderUnlockLocation();
+        if (phase === 'unlock-plan') renderUnlockPlan();
+        if (phase === 'unlock-checkpoints') renderUnlockCheckpoints();
+        if (phase === 'result') renderResult();
+
+        lucide.createIcons();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
